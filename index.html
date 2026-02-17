@@ -1,0 +1,927 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Oken Engineering | Strategic Intelligence Unit</title>
+    <!-- Chart.js Library -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Font Awesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        /* 
+         * ENTERPRISE DASHBOARD STYLING 
+         * Design System: "Tanzanian Titanium"
+         * Focus: Clarity, Authority, High-End Engineering
+         */
+
+        :root {
+            --bg-dark: #0b0e14;
+            --bg-panel: #151a23;
+            --bg-card: #1e2532;
+            --primary: #f59e0b; /* Oken Gold */
+            --primary-glow: rgba(245, 158, 11, 0.3);
+            --text-main: #ffffff;
+            --text-muted: #94a3b8;
+            --success: #10b981;
+            --danger: #ef4444;
+            --info: #3b82f6;
+            --border: rgba(255, 255, 255, 0.08);
+            --font-stack: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        * {
+            box-sizing: border-box;
+            scrollbar-width: thin;
+            scrollbar-color: var(--primary) var(--bg-dark);
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            background-color: var(--bg-dark);
+            color: var(--text-main);
+            font-family: var(--font-stack);
+            overflow: hidden; /* App-like feel */
+            height: 100vh;
+            display: flex;
+        }
+
+        /* --- LOADING SCREEN ANIMATION --- */
+        #loader {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: var(--bg-dark);
+            z-index: 9999;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            transition: opacity 0.5s ease;
+        }
+
+        .loader-ring {
+            width: 80px;
+            height: 80px;
+            border: 4px solid transparent;
+            border-top: 4px solid var(--primary);
+            border-right: 4px solid var(--primary);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            box-shadow: 0 0 20px var(--primary-glow);
+        }
+
+        .loader-text {
+            margin-top: 20px;
+            font-size: 1.2rem;
+            letter-spacing: 3px;
+            color: var(--text-muted);
+            animation: pulse 2s infinite;
+        }
+
+        /* --- WELCOME SCREEN (NEW) --- */
+        #welcome-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle at center, #1e2532 0%, #0b0e14 100%);
+            z-index: 9998; /* Below loader, above content */
+            display: none; /* Hidden by default, shown by JS */
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            padding: 20px;
+        }
+
+        .welcome-content {
+            opacity: 0;
+            transform: translateY(20px);
+            animation: fadeUp 1s ease-out forwards;
+        }
+
+        .welcome-title {
+            font-size: 3rem;
+            font-weight: 800;
+            color: var(--text-main);
+            margin-bottom: 10px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        .welcome-subtitle {
+            font-size: 1.2rem;
+            color: var(--primary);
+            margin-bottom: 40px;
+            font-weight: 300;
+        }
+
+        .enter-btn {
+            background: transparent;
+            border: 2px solid var(--primary);
+            color: var(--primary);
+            padding: 15px 40px;
+            font-size: 1.1rem;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            font-weight: bold;
+        }
+
+        .enter-btn:hover {
+            background: var(--primary);
+            color: var(--bg-dark);
+            box-shadow: 0 0 25px var(--primary-glow);
+            transform: scale(1.05);
+        }
+
+        /* --- SIDEBAR NAVIGATION --- */
+        .sidebar {
+            width: 260px;
+            background: var(--bg-panel);
+            border-right: 1px solid var(--border);
+            display: flex;
+            flex-direction: column;
+            padding: 20px;
+            transition: all 0.3s ease;
+            z-index: 100;
+        }
+
+        .brand {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--text-main);
+            margin-bottom: 40px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .brand i { color: var(--primary); }
+
+        .nav-item {
+            padding: 15px 20px;
+            color: var(--text-muted);
+            cursor: pointer;
+            border-radius: 8px;
+            margin-bottom: 10px;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 0.95rem;
+        }
+
+        .nav-item:hover, .nav-item.active {
+            background: rgba(245, 158, 11, 0.1);
+            color: var(--primary);
+            border-left: 3px solid var(--primary);
+        }
+
+        .user-profile {
+            margin-top: auto;
+            padding-top: 20px;
+            border-top: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .avatar {
+            width: 40px;
+            height: 40px;
+            background: var(--primary);
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-weight: bold;
+            color: var(--bg-dark);
+        }
+
+        /* --- MAIN CONTENT AREA --- */
+        .main-content {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .top-bar {
+            height: 70px;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 30px;
+            background: rgba(21, 26, 35, 0.8);
+            backdrop-filter: blur(10px);
+            flex-shrink: 0; /* Prevent shrinking */
+        }
+
+        .mobile-toggle {
+            display: none;
+            font-size: 1.5rem;
+            color: var(--text-main);
+            cursor: pointer;
+            margin-right: 15px;
+        }
+
+        .date-display {
+            color: var(--text-muted);
+            font-size: 0.9rem;
+        }
+
+        .action-btn {
+            background: var(--primary);
+            color: var(--bg-dark);
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.3s;
+            white-space: nowrap;
+        }
+
+        .action-btn:hover {
+            box-shadow: 0 0 15px var(--primary-glow);
+            transform: translateY(-2px);
+        }
+
+        .dashboard-container {
+            padding: 30px;
+            overflow-y: auto;
+            height: calc(100vh - 70px);
+            padding-bottom: 80px; /* Space for scroll on mobile */
+        }
+
+        /* --- GRID LAYOUTS --- */
+        .grid-3 {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .grid-2-1 {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        /* --- CARDS & PANELS --- */
+        .card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 25px;
+            position: relative;
+            overflow: hidden;
+            animation: fadeUp 0.6s ease-out forwards;
+            opacity: 0;
+            transform: translateY(20px);
+        }
+
+        .card:nth-child(1) { animation-delay: 0.1s; }
+        .card:nth-child(2) { animation-delay: 0.2s; }
+        .card:nth-child(3) { animation-delay: 0.3s; }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .card-title {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .kpi-value {
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: var(--text-main);
+            margin: 10px 0;
+        }
+
+        .kpi-trend {
+            font-size: 0.9rem;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .trend-up { color: var(--success); }
+        .trend-down { color: var(--danger); }
+
+        /* --- TABLE STYLES --- */
+        .table-responsive {
+            width: 100%;
+            overflow-x: auto;
+        }
+
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.9rem;
+            min-width: 600px; /* Ensures table doesn't squash on mobile */
+        }
+
+        .data-table th {
+            text-align: left;
+            padding: 15px;
+            color: var(--text-muted);
+            border-bottom: 2px solid var(--border);
+        }
+
+        .data-table td {
+            padding: 15px;
+            border-bottom: 1px solid var(--border);
+            color: var(--text-main);
+        }
+
+        .data-table tr:hover {
+            background: rgba(255,255,255,0.02);
+        }
+
+        .status-badge {
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+
+        .status-badge.high { background: rgba(16, 185, 129, 0.2); color: var(--success); }
+        .status-badge.mod { background: rgba(59, 130, 246, 0.2); color: var(--info); }
+        .status-badge.low { background: rgba(239, 68, 68, 0.2); color: var(--danger); }
+        .status-badge.oken { background: rgba(245, 158, 11, 0.2); color: var(--primary); border: 1px solid var(--primary); }
+
+        /* --- ANIMATIONS --- */
+        @keyframes spin { 100% { transform: rotate(360deg); } }
+        @keyframes pulse { 50% { opacity: 0.5; } }
+        @keyframes fadeUp { to { opacity: 1; transform: translateY(0); } }
+
+        /* --- REPORT VIEW STYLES (HIDDEN BY DEFAULT) --- */
+        #strategy-view, #competitor-view { display: none; }
+
+        .strategy-doc {
+            background: var(--bg-card);
+            padding: 40px;
+            border-radius: 12px;
+            border: 1px solid var(--border);
+            max-width: 900px;
+            margin: 0 auto;
+        }
+        
+        .strategy-doc h2 { color: var(--primary); border-bottom: 1px solid var(--border); padding-bottom: 10px; }
+        .strategy-doc h3 { margin-top: 30px; color: var(--text-main); }
+        .strategy-doc p { line-height: 1.6; color: #cbd5e1; }
+        .strategy-doc ul { color: #cbd5e1; line-height: 1.6; }
+
+        /* --- MOBILE RESPONSIVENESS (NEW) --- */
+        @media screen and (max-width: 768px) {
+            .sidebar {
+                position: fixed;
+                left: -100%;
+                top: 0;
+                height: 100vh;
+                width: 80%;
+                max-width: 300px;
+                box-shadow: 10px 0 30px rgba(0,0,0,0.5);
+            }
+
+            .sidebar.active {
+                left: 0;
+            }
+
+            .mobile-toggle {
+                display: block;
+            }
+
+            .grid-3, .grid-2-1 {
+                grid-template-columns: 1fr; /* Stack vertically */
+                gap: 15px;
+            }
+
+            .top-bar {
+                padding: 0 15px;
+            }
+
+            .dashboard-container {
+                padding: 15px;
+            }
+
+            .kpi-value {
+                font-size: 2rem;
+            }
+
+            .strategy-doc {
+                padding: 20px;
+            }
+
+            .welcome-title {
+                font-size: 2rem;
+            }
+            
+            /* Overlay when sidebar is open */
+            #overlay {
+                display: none;
+                position: fixed;
+                top: 0;
+                left: 0;
+                width: 100%;
+                height: 100%;
+                background: rgba(0,0,0,0.7);
+                z-index: 99;
+                backdrop-filter: blur(2px);
+            }
+            #overlay.active { display: block; }
+        }
+
+    </style>
+</head>
+<body>
+
+    <!-- LOADING SCREEN -->
+    <div id="loader">
+        <div class="loader-ring"></div>
+        <div class="loader-text">INITIALIZING OKEN ANALYTICS CORE...</div>
+    </div>
+
+    <!-- WELCOME SCREEN (NEW) -->
+    <div id="welcome-screen">
+        <div class="welcome-content">
+            <div style="font-size: 4rem; color: var(--primary); margin-bottom: 20px;">
+                <i class="fas fa-fingerprint"></i>
+            </div>
+            <div class="welcome-title">Welcome, Erick</div>
+            <div class="welcome-subtitle">Oken Engineering Executive Terminal Ready</div>
+            <button class="enter-btn" onclick="enterDashboard()">
+                Initialize Session
+            </button>
+        </div>
+    </div>
+
+    <!-- MOBILE OVERLAY -->
+    <div id="overlay" onclick="toggleSidebar()"></div>
+
+    <!-- SIDEBAR -->
+    <nav class="sidebar" id="sidebar">
+        <div class="brand">
+            <i class="fas fa-layer-group"></i> Oken Eng.
+        </div>
+        <div class="nav-item active" onclick="switchView('dashboard'); toggleSidebar()">
+            <i class="fas fa-chart-pie"></i> Executive Dashboard
+        </div>
+        <div class="nav-item" onclick="switchView('competitor'); toggleSidebar()">
+            <i class="fas fa-crosshairs"></i> Competitor Matrix
+        </div>
+        <div class="nav-item" onclick="switchView('strategy'); toggleSidebar()">
+            <i class="fas fa-chess"></i> Strategic Roadmap
+        </div>
+        <div class="nav-item" onclick="alert('Coming in Phase 2'); toggleSidebar()">
+            <i class="fas fa-wallet"></i> Financial Forecast
+        </div>
+
+        <div class="user-profile">
+            <div class="avatar">E</div>
+            <div>
+                <div style="font-weight:600;">Erick</div>
+                <div style="font-size:0.8rem; color:var(--text-muted);">Lead Executive</div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- MAIN CONTENT -->
+    <main class="main-content">
+        <!-- TOP BAR -->
+        <div class="top-bar">
+            <div style="display: flex; align-items: center;">
+                <i class="fas fa-bars mobile-toggle" onclick="toggleSidebar()"></i>
+                <div>
+                    <h2 style="margin:0; font-size:1.1rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 200px;">Market Intelligence</h2>
+                    <div class="date-display" id="current-date">Tuesday, Feb 17, 2026</div>
+                </div>
+            </div>
+            <button class="action-btn" onclick="window.print()">
+                <i class="fas fa-file-download"></i> <span style="display:none;">Report</span> <!-- Hidden text on mobile -->
+            </button>
+        </div>
+
+        <!-- DASHBOARD VIEW -->
+        <div id="dashboard-view" class="dashboard-container">
+            
+            <!-- KPI CARDS -->
+            <div class="grid-3">
+                <div class="card">
+                    <div class="card-header">
+                        <span class="card-title">Market Readiness</span>
+                        <i class="fas fa-check-circle" style="color:var(--primary);"></i>
+                    </div>
+                    <div class="kpi-value">Growing</div>
+                    <div class="kpi-trend">
+                        <span class="trend-up"><i class="fas fa-arrow-up"></i> High Potential</span>
+                        <span style="color:var(--text-muted); margin-left:10px;">in Supply Chain</span>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <span class="card-title">Unique Selling Prop.</span>
+                        <i class="fas fa-gem" style="color:var(--info);"></i>
+                    </div>
+                    <div class="kpi-value">2 / 5</div>
+                    <div class="kpi-trend">
+                        <span style="color:var(--text-muted);">Identified Advantages:</span>
+                        <span style="color:var(--text-main); margin-left:5px;">Gen. Supply, Design+Build</span>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <span class="card-title">Primary Threat</span>
+                        <i class="fas fa-exclamation-triangle" style="color:var(--danger);"></i>
+                    </div>
+                    <div class="kpi-value">Brand</div>
+                    <div class="kpi-trend">
+                        <span class="trend-down"><i class="fas fa-arrow-down"></i> Low Recognition</span>
+                        <span style="color:var(--text-muted); margin-left:10px;">vs Giants</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- CHART SECTION -->
+            <div class="grid-2-1">
+                <div class="card">
+                    <div class="card-header">
+                        <span class="card-title">Competitor Radar Analysis (Capabilities)</span>
+                    </div>
+                    <div style="height: 350px; position: relative;">
+                        <canvas id="radarChart"></canvas>
+                    </div>
+                </div>
+
+                <div class="card" style="background: linear-gradient(145deg, #1e2532, #151a23);">
+                    <div class="card-header">
+                        <span class="card-title">Strategic Action Items</span>
+                    </div>
+                    <ul style="list-style:none; padding:0; margin:0;">
+                        <li style="margin-bottom:20px; border-left:3px solid var(--primary); padding-left:15px;">
+                            <div style="font-weight:bold; margin-bottom:5px;">1. Pivot to B2B Supply</div>
+                            <div style="font-size:0.9rem; color:var(--text-muted);">Stop fighting giants. Feed them. Become the material supplier for ABA & Gild.</div>
+                        </li>
+                        <li style="margin-bottom:20px; border-left:3px solid var(--info); padding-left:15px;">
+                            <div style="font-weight:bold; margin-bottom:5px;">2. Outsource 3D Visuals</div>
+                            <div style="font-size:0.9rem; color:var(--text-muted);">Partner with freelancers to neutralize Machoo's advantage.</div>
+                        </li>
+                        <li style="border-left:3px solid var(--success); padding-left:15px;">
+                            <div style="font-weight:bold; margin-bottom:5px;">3. "Design & Build" Marketing</div>
+                            <div style="font-size:0.9rem; color:var(--text-muted);">Target Diaspora clients who need one trusted point of contact.</div>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- COMPETITOR TABLE PREVIEW -->
+            <div class="card">
+                <div class="card-header">
+                    <span class="card-title">Market Landscape Overview</span>
+                </div>
+                <div class="table-responsive">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Company</th>
+                                <th>Gov. Tender Exp.</th>
+                                <th>Private Sector</th>
+                                <th>Supply Services</th>
+                                <th>3D Tech</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr style="background: rgba(245, 158, 11, 0.05);">
+                                <td style="font-weight:bold; color:var(--primary);">Oken Engineering</td>
+                                <td><span class="status-badge low">None</span></td>
+                                <td><span class="status-badge low">None</span></td>
+                                <td><span class="status-badge oken">Dominant</span></td>
+                                <td><span class="status-badge low">Missing</span></td>
+                                <td>Growing</td>
+                            </tr>
+                            <tr>
+                                <td>Wajenzi Professional</td>
+                                <td><span class="status-badge high">High</span></td>
+                                <td><span class="status-badge high">High</span></td>
+                                <td><span class="status-badge low">None</span></td>
+                                <td><span class="status-badge low">None</span></td>
+                                <td>Giant</td>
+                            </tr>
+                            <tr>
+                                <td>ABA Construction</td>
+                                <td><span class="status-badge high">High</span></td>
+                                <td><span class="status-badge high">High</span></td>
+                                <td><span class="status-badge low">None</span></td>
+                                <td><span class="status-badge low">None</span></td>
+                                <td>Giant</td>
+                            </tr>
+                            <tr>
+                                <td>Machoo Visuals</td>
+                                <td><span class="status-badge low">None</span></td>
+                                <td><span class="status-badge high">High</span></td>
+                                <td><span class="status-badge low">None</span></td>
+                                <td><span class="status-badge high">Leader</span></td>
+                                <td>Specialist</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- COMPETITOR DEEP DIVE VIEW -->
+        <div id="competitor-view" class="dashboard-container">
+            <h1 style="margin-bottom:30px;">Full Competitive Matrix</h1>
+            <div class="card">
+                <div class="table-responsive">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Feature Category</th>
+                                <th style="color:var(--primary);">Oken Eng.</th>
+                                <th>Wajenzi</th>
+                                <th>Swahili Units</th>
+                                <th>ABA Const.</th>
+                                <th>Gild Africa</th>
+                                <th>Machoo</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>Building Construction</td>
+                                <td style="color:var(--success);">✔</td>
+                                <td style="color:var(--success);">✔</td>
+                                <td style="color:var(--success);">✔</td>
+                                <td style="color:var(--success);">✔</td>
+                                <td style="color:var(--success);">✔</td>
+                                <td style="color:var(--danger);">✘</td>
+                            </tr>
+                            <tr>
+                                <td>Civil Works (Roads)</td>
+                                <td style="color:var(--success);">✔</td>
+                                <td style="color:var(--success);">✔</td>
+                                <td style="color:var(--success);">✔</td>
+                                <td style="color:var(--success);">✔</td>
+                                <td style="color:var(--success);">✔</td>
+                                <td style="color:var(--danger);">✘</td>
+                            </tr>
+                            <tr>
+                                <td>General Supply</td>
+                                <td style="color:var(--primary); font-weight:bold;">✔ (USP)</td>
+                                <td style="color:var(--danger);">✘</td>
+                                <td style="color:var(--danger);">✘</td>
+                                <td style="color:var(--danger);">✘</td>
+                                <td style="color:var(--danger);">✘</td>
+                                <td style="color:var(--danger);">✘</td>
+                            </tr>
+                            <tr>
+                                <td>Design & Build</td>
+                                <td style="color:var(--success);">✔</td>
+                                <td style="color:var(--success);">✔</td>
+                                <td style="color:var(--danger);">✘</td>
+                                <td style="color:var(--success);">✔</td>
+                                <td style="color:var(--success);">✔</td>
+                                <td style="color:var(--danger);">✘</td>
+                            </tr>
+                            <tr>
+                                <td>3D Visualization</td>
+                                <td style="color:var(--danger);">✘</td>
+                                <td style="color:var(--danger);">✘</td>
+                                <td style="color:var(--danger);">✘</td>
+                                <td style="color:var(--danger);">✘</td>
+                                <td style="color:var(--danger);">✘</td>
+                                <td style="color:var(--info);">✔ (Leader)</td>
+                            </tr>
+                            <tr>
+                                <td>Equipment Level</td>
+                                <td>Moderate</td>
+                                <td>High</td>
+                                <td>Moderate</td>
+                                <td>High</td>
+                                <td>High</td>
+                                <td>Low</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- STRATEGY VIEW -->
+        <div id="strategy-view" class="dashboard-container">
+            <div class="strategy-doc">
+                <div style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:20px; border-bottom:2px solid var(--border); padding-bottom:20px; margin-bottom:30px;">
+                    <div>
+                        <h1 style="margin:0; color:var(--text-main);">Strategic Growth Roadmap</h1>
+                        <span style="color:var(--primary);">FY 2026-2027</span>
+                    </div>
+                    <div style="text-align:right;">
+                        <div style="font-weight:bold;">PREPARED FOR: ERICK</div>
+                        <div style="color:var(--text-muted);">Oken Engineering Ltd.</div>
+                    </div>
+                </div>
+
+                <h2>1. Executive Summary</h2>
+                <p>Oken Engineering is positioned in a volatile but high-opportunity "Growing" stage. While competing directly with giants like Wajenzi and ABA on construction is currently high-risk due to capital constraints, Oken holds a distinct monopoly in "General Supply Services." The strategy for 2026 is to pivot from direct competition to strategic integration.</p>
+
+                <h2>2. The "Trojan Horse" Strategy</h2>
+                <p><strong>Problem:</strong> Lack of Government & Private Experience lowers trust.<br>
+                <strong>Solution:</strong> Use Supply Services to enter the sites of competitors.</p>
+                <ul>
+                    <li>Approach Gild Africa and ABA as a <strong>Partner</strong>, not a rival.</li>
+                    <li>Supply cement, steel, and aggregates. This creates cash flow (Day 30-60) which is faster than construction retainers.</li>
+                    <li>Use this cash to upgrade equipment ownership from "Moderate" to "High."</li>
+                </ul>
+
+                <h2>3. Addressing the "Visual Gap"</h2>
+                <p>Machoo Visuals dominates the aesthetic market. Private clients buy based on 3D renders. Oken currently marks this as "X".</p>
+                <ul>
+                    <li><strong>Action:</strong> Do not hire a full-time architect yet. Contract a freelancer.</li>
+                    <li><strong>Branding:</strong> All renders must carry the Oken watermark.</li>
+                    <li><strong>Pitch:</strong> "Why hire Machoo for design and Swahili for build? We do both."</li>
+                </ul>
+
+                <h2>4. Immediate Action Plan (Next 90 Days)</h2>
+                <ol>
+                    <li>Register as a supplier for at least 2 major Class 1 firms.</li>
+                    <li>Create a "Design & Build" portfolio PDF targeting Diaspora clients.</li>
+                    <li>Audit equipment utilization rates; rent out idle machinery.</li>
+                </ol>
+            </div>
+        </div>
+
+    </main>
+
+    <script>
+        // --- INITIALIZATION ---
+        document.addEventListener('DOMContentLoaded', () => {
+            // 1. Show Loader
+            // 2. Hide Loader -> Show Welcome Screen
+            // 3. Click Button -> Show Dashboard
+            
+            setTimeout(() => {
+                const loader = document.getElementById('loader');
+                loader.style.opacity = '0';
+                
+                setTimeout(() => {
+                    loader.style.display = 'none';
+                    // Show Welcome Screen instead of Dashboard immediately
+                    document.getElementById('welcome-screen').style.display = 'flex';
+                }, 500);
+            }, 1500);
+
+            // Set Date
+            const dateOpts = { weekday: 'long', year: 'numeric', month: 'short', day: 'numeric' };
+            document.getElementById('current-date').innerText = new Date().toLocaleDateString('en-TZ', dateOpts);
+        });
+
+        // --- WELCOME SCREEN LOGIC ---
+        function enterDashboard() {
+            const welcome = document.getElementById('welcome-screen');
+            welcome.style.opacity = '0';
+            welcome.style.transition = 'opacity 0.5s ease';
+            
+            setTimeout(() => {
+                welcome.style.display = 'none';
+                initChart();
+            }, 500);
+        }
+
+        // --- MOBILE SIDEBAR LOGIC ---
+        function toggleSidebar() {
+            // Only trigger on mobile screen sizes to avoid desktop glitches
+            if (window.innerWidth <= 768) {
+                const sidebar = document.getElementById('sidebar');
+                const overlay = document.getElementById('overlay');
+                
+                sidebar.classList.toggle('active');
+                overlay.classList.toggle('active');
+            }
+        }
+
+        // --- NAVIGATION LOGIC ---
+        function switchView(viewName) {
+            // Update Sidebar UI
+            document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
+            // Note: event might be undefined if called programmatically, but here it's click driven
+            if (event && event.currentTarget) {
+                event.currentTarget.classList.add('active');
+            }
+
+            // Hide all views
+            document.getElementById('dashboard-view').style.display = 'none';
+            document.getElementById('competitor-view').style.display = 'none';
+            document.getElementById('strategy-view').style.display = 'none';
+
+            // Show selected view
+            const selected = document.getElementById(viewName + '-view');
+            selected.style.display = 'block';
+            selected.style.opacity = '0';
+            
+            // Trigger animation
+            setTimeout(() => {
+                selected.style.transition = 'opacity 0.5s';
+                selected.style.opacity = '1';
+            }, 50);
+        }
+
+        // --- CHART CONFIGURATION ---
+        function initChart() {
+            const ctx = document.getElementById('radarChart').getContext('2d');
+            
+            const data = {
+                labels: ['Supply Services', 'Brand Power', 'Gov. Experience', '3D Tech', 'Design & Build'],
+                datasets: [
+                    {
+                        label: 'Oken Engineering',
+                        data: [10, 2, 1, 2, 8],
+                        backgroundColor: 'rgba(245, 158, 11, 0.4)',
+                        borderColor: '#f59e0b',
+                        borderWidth: 2,
+                        pointBackgroundColor: '#fff'
+                    },
+                    {
+                        label: 'Wajenzi (Giant)',
+                        data: [1, 10, 10, 8, 9],
+                        backgroundColor: 'transparent',
+                        borderColor: '#94a3b8',
+                        borderWidth: 1,
+                        borderDash: [5, 5]
+                    },
+                    {
+                        label: 'Machoo (Visuals)',
+                        data: [0, 6, 0, 10, 2],
+                        backgroundColor: 'transparent',
+                        borderColor: '#3b82f6',
+                        borderWidth: 1
+                    },
+                    {
+                        label: 'Swahili Units',
+                        data: [1, 5, 2, 4, 1], 
+                        backgroundColor: 'transparent',
+                        borderColor: '#ef4444',
+                        borderWidth: 1
+                    }
+                ]
+            };
+
+            const config = {
+                type: 'radar',
+                data: data,
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    elements: {
+                        line: { tension: 0.3 }
+                    },
+                    scales: {
+                        r: {
+                            angleLines: { color: 'rgba(255, 255, 255, 0.1)' },
+                            grid: { color: 'rgba(255, 255, 255, 0.1)' },
+                            pointLabels: {
+                                color: '#94a3b8',
+                                font: { size: 11, family: 'Segoe UI' } // Slightly smaller font for mobile
+                            },
+                            ticks: { display: false, max: 10 }
+                        }
+                    },
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                            labels: { color: '#ffffff', usePointStyle: true, padding: 20 }
+                        }
+                    }
+                }
+            };
+
+            new Chart(ctx, config);
+        }
+    </script>
+</body>
+</html>
